@@ -9,3 +9,6 @@ Deal-breakers: crypto trading, more than 3 office days, no salary range for UK r
 Strengths to lead with: 0-to-1 launches, pricing, working with engineering on APIs
 Work authorisation: no sponsorship needed in the UK
 Start date: within 1 month
+
+# My CV
+(Paste your whole CV here as plain text: every job with dates, results with numbers, skills, education.)

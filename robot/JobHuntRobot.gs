@@ -331,6 +331,12 @@ function callClaude_(system, userText, schema, maxTokens) {
     });
     const code = res.getResponseCode();
     if (code === 200) break;
+    if (code === 400 && body.fallbacks && /fallback/i.test(res.getContentText())) {
+      // Fallback is a beta feature: if the API rejects it for this request, retry without it.
+      delete body.fallbacks;
+      delete headers['anthropic-beta'];
+      continue;
+    }
     if ([429, 500, 502, 503, 529].indexOf(code) !== -1 && attempt < 4) {
       Utilities.sleep(5000 * attempt);
       continue;
@@ -374,9 +380,15 @@ function jobKey_(j) {
 }
 
 function cleanEmail_(text) {
-  // Drop tracking query strings to save tokens; keep the job links themselves.
-  return String(text)
-    .replace(/(https?:\/\/[^\s?]+)\?[^\s]*/g, '$1')
+  let t = String(text);
+  // LinkedIn's footer repeats your name and headline plus settings links: drop it.
+  const cut = t.search(/This email was intended for|You are receiving (Job Alert|job recommendation)/i);
+  if (cut > 0) t = t.slice(0, cut);
+  return t
+    // https://www.linkedin.com/comm/jobs/view/123/?trackingId=... -> https://www.linkedin.com/jobs/view/123/
+    .replace(/https?:\/\/(?:www\.)?linkedin\.com\/comm\/jobs\/view\/(\d+)\S*/g, 'https://www.linkedin.com/jobs/view/$1/')
+    // Drop tracking query strings from every other link to save tokens.
+    .replace(/(https?:\/\/[^\s?]+)\?\S*/g, '$1')
     .replace(/\n{3,}/g, '\n\n')
     .slice(0, 60000);
 }

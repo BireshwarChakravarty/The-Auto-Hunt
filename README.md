@@ -2,7 +2,7 @@
 
 A free, step-by-step guide to automating your job search with Claude and LinkedIn job alerts. It includes setups that keep running in the cloud while your computer is off.
 
-Open `index.html` in a browser, or publish it with GitHub Pages (**Settings → Pages → Deploy from a branch → main / root**).
+Open `index.html` in a browser. To host it with GitHub Pages (**Settings → Pages → Deploy from a branch → main / root**), the repository must be public, or on a paid GitHub plan.
 
 ## What's inside
 
