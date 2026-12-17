@@ -1,0 +1,38 @@
+# Daily job hunt on GitHub Actions (runs in GitHub's cloud; your computer can be off).
+# Use a PRIVATE repository. Put your brief.md and cv.md in the repository root.
+# Copy this file to .github/workflows/daily-job-hunt.yml and add the repository secret
+# ANTHROPIC_API_KEY (or CLAUDE_CODE_OAUTH_TOKEN, see the Claude Code GitHub Actions docs).
+name: Daily job hunt
+on:
+  schedule:
+    - cron: "7 6 * * 1-5"   # 06:07 UTC, Monday to Friday
+  workflow_dispatch: {}      # adds a "Run workflow" button for testing
+jobs:
+  hunt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Read brief.md and cv.md.
+            Use the Dice search_jobs tool to find jobs for each target role and location in the brief,
+            posted in the last day. Score each 0-100 against the brief and CV (role and seniority 35,
+            skills 30, location and salary 20, must-haves and deal-breakers 15).
+            Create one GitHub issue titled "Job digest <today's date>" listing jobs scoring 70+ with
+            score, title, company, location, link and one line on why, using:
+            gh issue create --title "..." --body-file digest.md
+            Never invent jobs or links.
+          claude_args: |
+            --model claude-opus-5-5
+            --max-turns 30
+            --mcp-config '{"mcpServers":{"dice":{"type":"http","url":"https://candidate.mcp.dice.com/mcp"}}}'
+            --allowedTools "mcp__dice__search_jobs,Read,Write,Bash(gh issue create:*)"

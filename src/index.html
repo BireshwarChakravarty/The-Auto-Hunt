@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Auto Hunt</title>
+<meta name="claude:search" content="A step-by-step guide to automating a job search with Claude and LinkedIn job alerts, including paths that keep running in the cloud while your computer is off. It covers a no-code Claude app setup, a copy-paste Google Sheets robot, Zapier, Make and n8n recipes, Claude Code options, and a copyable prompt library. Deep green poster-style hero with a pipeline diagram, then white instructional sections with steps, comparison tables and copy buttons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1714);--ink:light-dark(#10201c,#e4eee9);--mute:light-dark(#4b5d58,#a4b7b0);
+--deep:#00463c;--deep2:light-dark(#00382f,#062a24);--lime:#e6f5c8;--coral:#ff6f59;--coralink:light-dark(#b8321f,#ff8f7d);
+--panel:light-dark(#f3f7f2,#13221e);--line:light-dark(#d7e2dc,#24372f);--code:light-dark(#0f2924,#08130f);--ok:light-dark(#0b7a4b,#5fd39b);--warn:light-dark(#8a5a00,#f3c25b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(34px,5.4vw,56px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(28px,3.6vw,42px);font-weight:700;letter-spacing:-.01em}
+h3{font-size:21px;font-weight:700;margin-top:1.4em}
+p,li{max-width:70ch}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+.band a,.foot a{color:var(--deep)}
+:root[data-theme=dark] .band a{color:var(--lime)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .band a{color:var(--lime)}}
+.band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:clamp(17px,1.6vw,20px);color:var(--mute)}
+code{font:14px/1.5 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;overflow-wrap:anywhere}
+p code,li code,td code{background:var(--panel);border:1px solid var(--line);padding:1px 5px;border-radius:5px}
+pre,.scroll{overflow-x:auto}
+pre{margin:0;background:var(--code);color:#e4f2ea;padding:18px;border-radius:0 0 10px 10px;max-height:460px;overflow:auto}
+pre code{font-size:13.5px;background:none;border:0;padding:0;color:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+.prog pre code{white-space:pre;overflow-wrap:normal}
+.code{margin:14px 0 22px;border:1px solid var(--line);border-radius:10px}
+.code header{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--deep);color:#fff;padding:6px 6px 6px 14px;border-radius:10px 10px 0 0;font-size:14px;font-weight:600}
+button{font:600 15px Inter,system-ui,sans-serif;cursor:pointer;border-radius:8px;border:0}
+.copy{background:var(--lime);color:var(--deep);min-height:36px;padding:0 14px}
+.copy:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+/* hero */
+.hero{background:var(--deep);color:#fff;position:relative}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero p.lead{color:#cfe5d9}
+.kicker{display:inline-flex;gap:8px;align-items:center;background:rgba(230,245,200,.12);color:var(--lime);padding:6px 12px;border-radius:99px;font-size:14px;font-weight:600;margin-bottom:18px}
+.facts{display:flex;flex-wrap:wrap;gap:12px 28px;margin:26px 0 0;padding:0;list-style:none}
+.facts li{font-size:15px;color:#cfe5d9}.facts b{display:block;font:800 28px/1.1 "Inter Tight",sans-serif;color:var(--lime)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.cta a{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:10px;font-weight:600;text-decoration:none}
+.cta a.p{background:var(--lime);color:var(--deep)}.cta a.s{border:1.5px solid #8fc0ad;color:#fff}
+.diagram svg{width:100%;height:auto;display:block}
+.flow{stroke-dasharray:6 8;animation:flow 1.6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-28}}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}html{scroll-behavior:auto}}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}}
+/* nav */
+nav.sec{position:relative;z-index:5;background:var(--deep2);border-top:1px solid rgba(255,255,255,.08)}
+nav.sec .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:8px max(5vw,16px)}
+nav.sec a{flex:none;color:#d9ece2;text-decoration:none;font-size:14.5px;font-weight:500;padding:9px 12px;border-radius:8px}
+nav.sec a:hover{background:rgba(230,245,200,.12);color:#fff}
+@media(min-width:900px){nav.sec{position:sticky;top:0}}
+/* grids and cards */
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.card h3{margin-top:0}
+.tint{background:var(--panel)}
+.hero .cta a.p{color:var(--deep)}.hero .cta a.s{color:#fff}
+.dark{background:var(--deep);color:#fff}.dark .lead{color:#cfe5d9}.dark a{color:var(--lime)}
+/* table */
+table{width:100%;border-collapse:collapse;font-size:15.5px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:"Inter Tight",sans-serif;font-size:15px;border-bottom:2px solid var(--ink)}
+.yes{color:var(--ok);font-weight:600}.no{color:var(--coralink);font-weight:600}.mid{color:var(--warn);font-weight:600}
+.pick{background:light-dark(#eef8df,#16301f)}
+/* steps */
+ol.steps{list-style:none;padding:0;margin:24px 0;counter-reset:s}
+ol.steps>li{counter-increment:s;position:relative;padding:0 0 28px 64px;max-width:none;border-left:2px solid var(--line);margin-left:20px}
+ol.steps>li:last-child{border-left-color:transparent}
+ol.steps>li::before{content:counter(s);position:absolute;left:-21px;top:-4px;width:40px;height:40px;border-radius:50%;background:var(--deep);color:var(--lime);font:800 18px/40px "Inter Tight",sans-serif;text-align:center}
+ol.steps>li>h3{margin:0 0 6px;font-size:20px}
+ol.steps>li>p,ol.steps>li>ul{max-width:76ch}
+.note{border-left:4px solid var(--deep);background:var(--panel);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0;max-width:80ch}
+.note.warn{border-left-color:var(--coral)}
+.path-head{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:baseline;margin-bottom:8px}
+.tag{display:inline-block;font-size:13.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--lime);color:var(--deep)}
+.tag.c{background:var(--coral);color:#260800}
+.spec{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 20px}
+/* traffic */
+.lights{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.light{border-radius:14px;padding:22px;border:1px solid var(--line)}
+.light h3{margin-top:0;display:flex;gap:10px;align-items:center}
+.dot{width:16px;height:16px;border-radius:50%;flex:none}
+.light ul{padding-left:18px;margin:0}.light li{margin:6px 0}
+/* rhythm */
+.rhythm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0;border-top:4px solid var(--lime);margin-top:28px}
+.rhythm div{padding:16px 16px 0 0;position:relative}
+.rhythm div::before{content:"";position:absolute;top:-12px;left:0;width:20px;height:20px;border-radius:50%;background:var(--lime);border:4px solid var(--deep)}
+.rhythm b{display:block;font:700 22px "Inter Tight",sans-serif;color:var(--lime);margin-top:8px}
+.rhythm span{color:#cfe5d9;font-size:15px}
+/* chooser */
+.chooser{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin:22px 0}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.q label{font-weight:600;display:block;margin-bottom:8px}
+select{font:16px Inter,system-ui,sans-serif;width:100%;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+#answer{background:var(--deep);color:#fff;border-radius:12px;padding:18px 20px;font-size:17px}
+#answer b{color:var(--lime)}
+#answer a{color:var(--lime)}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:600;font-size:17px;min-height:28px}
+details p,details ul{margin:10px 0 0}
+.prompts{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.prompts .code{margin:0}
+.prompts pre{max-height:300px}
+.prompts pre code{white-space:pre-wrap;overflow-wrap:anywhere}
+.src{columns:2 320px;column-gap:40px;padding-left:18px}.src li{break-inside:avoid;margin-bottom:8px;font-size:15px}
+.foot{background:var(--deep);color:#cfe5d9;font-size:15px}.foot a{color:var(--lime)}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}ol.steps>li{padding-left:40px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="hero band">
+ <div class="wrap">
+  <div>
+   <div class="kicker">Claude + LinkedIn · checked 17 December 2026</div>
+   <h1>Let Claude run your job hunt while your laptop sleeps</h1>
+   <p class="lead">Every morning, a Claude task in the cloud reads your LinkedIn job alerts, checks Indeed, Dice and ZipRecruiter, scores each job against your CV and emails you the best few. You tailor and press Apply. This guide sets it up step by step, with no coding needed.</p>
+   <ul class="facts">
+    <li><b>0 lines</b>of code on the main path</li>
+    <li><b>~45 min</b>one-time setup</li>
+    <li><b>24/7</b>runs in the cloud</li>
+   </ul>
+   <div class="cta"><a class="p" href="#start">Start the setup</a><a class="s" href="#choose">Which path is for me?</a></div>
+  </div>
+  <div class="diagram" aria-label="Diagram: LinkedIn job alerts, Indeed, Dice and ZipRecruiter feed Claude, which scores jobs against your CV and produces a daily digest, a tracker and tailored drafts for you to review and apply">
+   <svg viewBox="0 0 640 470" role="img">
+    <defs>
+     <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d5d50"/><stop offset="1" stop-color="#003a32"/></linearGradient>
+     <radialGradient id="g2" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffd2c8"/><stop offset="1" stop-color="#ff6f59"/></radialGradient>
+    </defs>
+    <rect x="8" y="8" width="624" height="454" rx="22" fill="url(#g1)" stroke="#1f7566"/>
+    <!-- moon and night strip -->
+    <circle cx="590" cy="48" r="18" fill="#e6f5c8"/><circle cx="598" cy="42" r="16" fill="#0d5d50"/>
+    <text x="566" y="54" text-anchor="end" fill="#cfe5d9" font-family="Inter" font-size="13">07:07 · laptop closed · task running in the cloud</text>
+    <!-- sources -->
+    <g font-family="Inter" font-size="14" font-weight="600">
+     <g transform="translate(30,92)"><rect width="168" height="52" rx="10" fill="#0a66c2"/><rect x="12" y="14" width="24" height="24" rx="4" fill="#fff"/><text x="17" y="32" fill="#0a66c2" font-size="15" font-weight="800">in</text><text x="46" y="24" fill="#fff">LinkedIn</text><text x="46" y="41" fill="#cfe3f7" font-weight="400" font-size="12.5">job-alert emails</text></g>
+     <g transform="translate(30,160)"><rect width="168" height="46" rx="10" fill="#f2f6f4"/><circle cx="24" cy="23" r="9" fill="#2557a7"/><text x="42" y="28" fill="#10201c">Indeed connector</text></g>
+     <g transform="translate(30,220)"><rect width="168" height="46" rx="10" fill="#f2f6f4"/><rect x="15" y="14" width="18" height="18" rx="4" fill="#cc0000"/><text x="42" y="28" fill="#10201c">Dice connector</text></g>
+     <g transform="translate(30,280)"><rect width="168" height="46" rx="10" fill="#f2f6f4"/><circle cx="24" cy="23" r="9" fill="#2e7d32"/><text x="42" y="28" fill="#10201c">ZipRecruiter</text></g>
+    </g>
+    <!-- flows in -->
+    <g fill="none" stroke="#e6f5c8" stroke-width="2.5" class="flow">
+     <path d="M198 118 C250 118 250 210 282 214"/><path d="M198 183 C240 183 250 214 282 218"/><path d="M198 243 C240 243 250 224 282 222"/><path d="M198 303 C250 303 250 230 282 226"/>
+    </g>
+    <!-- Claude core -->
+    <ellipse cx="342" cy="300" rx="70" ry="12" fill="#002a24" opacity=".7"/>
+    <circle cx="342" cy="220" r="62" fill="url(#g2)"/>
+    <path d="M300 250 A62 62 0 0 0 398 254 A70 70 0 0 1 300 250Z" fill="#c94a37" opacity=".5"/>
+    <g transform="translate(342,206)" fill="#3a0d05"><path d="M0-22 L5-5 L22 0 L5 5 L0 22 L-5 5 L-22 0 L-5-5Z"/></g>
+    <text x="342" y="250" text-anchor="middle" font-family="Inter Tight" font-weight="800" font-size="19" fill="#3a0d05">Claude</text>
+    <text x="342" y="316" text-anchor="middle" font-family="Inter" font-size="13" fill="#cfe5d9">scores every job 0–100</text>
+    <text x="342" y="333" text-anchor="middle" font-family="Inter" font-size="13" fill="#cfe5d9">against your brief and CV</text>
+    <!-- flows out -->
+    <g fill="none" stroke="#e6f5c8" stroke-width="2.5" class="flow">
+     <path d="M404 210 C440 200 440 128 452 124"/><path d="M404 220 C440 220 440 194 452 192"/><path d="M404 230 C440 240 440 260 452 262"/>
+    </g>
+    <!-- outputs -->
+    <g font-family="Inter" font-size="14" font-weight="600">
+     <g transform="translate(452,96)"><rect width="160" height="58" rx="10" fill="#e6f5c8"/><rect x="12" y="15" width="28" height="20" rx="3" fill="none" stroke="#00463c" stroke-width="2"/><path d="M12 16 L26 27 L40 16" fill="none" stroke="#00463c" stroke-width="2"/><text x="50" y="26" fill="#00463c">Daily digest</text><text x="50" y="44" fill="#2c5b50" font-weight="400" font-size="12.5">top matches, 7am</text></g>
+     <g transform="translate(452,166)"><rect width="160" height="52" rx="10" fill="#e6f5c8"/><g stroke="#00463c" stroke-width="2" fill="none"><rect x="12" y="14" width="28" height="24" rx="3"/><path d="M12 22h28M12 30h28M24 14v24"/></g><text x="50" y="31" fill="#00463c">Tracker sheet</text></g>
+     <g transform="translate(452,234)"><rect width="160" height="52" rx="10" fill="#e6f5c8"/><g stroke="#00463c" stroke-width="2" fill="none"><path d="M14 12h18l8 8v20H14z"/><path d="M19 26h16M19 32h12"/></g><text x="50" y="31" fill="#00463c">Tailored drafts</text></g>
+    </g>
+    <!-- you -->
+    <path d="M532 286 C532 330 500 370 420 384" fill="none" stroke="#ff6f59" stroke-width="2.5" class="flow"/>
+    <g transform="translate(222,356)">
+     <rect width="214" height="64" rx="12" fill="#ffffff"/>
+     <circle cx="32" cy="24" r="10" fill="#00463c"/><path d="M14 52 C14 38 50 38 50 52Z" fill="#00463c"/>
+     <text x="64" y="28" font-family="Inter Tight" font-weight="700" font-size="16" fill="#10201c">You</text>
+     <text x="64" y="47" font-family="Inter" font-size="13" fill="#4b5d58">review, then press Apply</text>
+    </g>
+    <text x="30" y="440" font-family="Inter" font-size="12.5" fill="#8fc0ad">Nothing is ever submitted or sent to LinkedIn on your behalf.</text>
+   </svg>
+  </div>
+ </div>
+</header>
+
+<nav class="sec" aria-label="Sections"><div class="scroll">
+ <a href="#rules">LinkedIn rules</a><a href="#choose">Choose a path</a><a href="#start">Step 0: prep</a><a href="#path-a">Path A: Claude app</a><a href="#path-b">Path B: Sheets robot</a><a href="#path-c">Path C: Zapier, Make, n8n</a><a href="#path-d">Path D: Claude Code</a><a href="#linkedin">LinkedIn power-ups</a><a href="#prompts">Prompt library</a><a href="#rhythm">Daily rhythm</a><a href="#help">Troubleshooting</a><a href="#sources">Sources</a>
+</div></nav>
+
+<section class="band" id="rules">
+ <div class="wrap">
+  <h2>Use LinkedIn's own alerts, not a bot</h2>
+  <p class="lead">LinkedIn has no official connector or API that lets Claude search jobs for you. Its only Claude connector, LinkedIn Hiring Pro, is for employers posting a job. LinkedIn's User Agreement bans bots, scrapers and browser automation, and it restricts accounts that use them. So this guide plugs LinkedIn in the safe way: LinkedIn emails you new jobs, and Claude reads your inbox.</p>
+  <div class="lights">
+   <div class="light" style="background:light-dark(#eef8e6,#12291b)">
+    <h3><span class="dot" style="background:#1f9d55"></span>Safe, and what this guide uses</h3>
+    <ul>
+     <li>LinkedIn <b>job-alert emails</b> (up to 20 alerts, daily) read by Claude from Gmail</li>
+     <li>Your own <b>LinkedIn data export</b> (profile, connections) given to Claude</li>
+     <li>Claude <b>drafting</b> notes, CVs and replies that you paste and send yourself</li>
+     <li>Official job-board connectors in Claude: <b>Indeed, Dice, ZipRecruiter</b></li>
+     <li>Claude in Chrome helping on a page <b>you</b> opened, in Manually approve mode</li>
+    </ul>
+   </div>
+   <div class="light" style="background:light-dark(#fff6df,#2a2410)">
+    <h3><span class="dot" style="background:#e0a100"></span>Grey area: your risk</h3>
+    <ul>
+     <li>Community LinkedIn MCP servers that drive a logged-in browser (their own README warns of restrictions or bans)</li>
+     <li>Scraping LinkedIn's public job pages through Apify or JobSpy: LinkedIn's terms forbid scraping, and in hiQ v. LinkedIn the court found the scraper had breached the User Agreement</li>
+     <li>Heavy, automated searching from one account</li>
+    </ul>
+   </div>
+   <div class="light" style="background:light-dark(#fff0ed,#2e1612)">
+    <h3><span class="dot" style="background:#ff6f59"></span>Don't</h3>
+    <ul>
+     <li>Auto-apply bots that fill and submit Easy Apply for you</li>
+     <li>Mass connection requests or messages sent by software</li>
+     <li>Sharing your LinkedIn password or session cookie with any tool</li>
+     <li>Letting AI send claims about you that you haven't checked</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band tint" id="choose">
+ <div class="wrap">
+  <h2>Pick the path that fits you</h2>
+  <p class="lead">Every path below keeps working while your computer is off, apart from the browser helper on the LinkedIn power-ups list. Most people should start with Path A. Answer three questions to see which path fits you.</p>
+  <div class="chooser">
+   <div class="q"><label for="q1">Do you pay for Claude (Pro or higher)?</label><select id="q1"><option value="y">Yes, or happy to ($20 a month)</option><option value="n">No, I'd rather pay a few dollars of API use</option></select></div>
+   <div class="q"><label for="q2">How do you feel about code?</label><select id="q2"><option value="none">Never touch it</option><option value="paste">Can copy and paste a script</option><option value="dev">I'm a developer</option></select></div>
+   <div class="q"><label for="q3">Do you already use Zapier, Make or n8n?</label><select id="q3"><option value="n">No</option><option value="y">Yes</option></select></div>
+  </div>
+  <div id="answer" aria-live="polite"><b>Path A, the Claude app.</b> No code: a Project, four connectors and one scheduled task. <a href="#path-a">Go to Path A</a></div>
+  <div class="scroll" style="margin-top:28px">
+  <table class="stack">
+   <thead><tr><th>Path</th><th>Best for</th><th>Skill</th><th>Running cost</th><th>Computer off?</th><th>Setup</th></tr></thead>
+   <tbody>
+    <tr class="pick"><td><b>A · Claude app</b><br>Project, connectors, Cowork scheduled task</td><td>Almost everyone</td><td>Clicks only</td><td>Claude Pro, $20 a month (or $17 a month yearly)</td><td class="yes">Yes, runs in Anthropic's cloud</td><td>45 min</td></tr>
+    <tr><td><b>B · Google Sheets robot</b><br>Apps Script and the Claude API</td><td>No Claude plan, wants a sheet</td><td>Copy and paste</td><td>Google free; Claude API about $5–10 a month (Opus 5.5) or under $1 (Haiku 5.5) for about 5 alert emails a day</td><td class="yes">Yes, runs on Google's servers</td><td>30 min</td></tr>
+    <tr><td><b>C · Zapier, Make or n8n</b></td><td>Existing automation users</td><td>No-code builder</td><td>Your automation plan plus Claude API</td><td class="yes">Yes</td><td>45 min</td></tr>
+    <tr><td><b>D · Claude Code</b><br>career-ops, cloud scheduled tasks, GitHub Actions</td><td>Developers</td><td>Terminal</td><td>Claude plan or API; GitHub's free minutes</td><td class="mid">Cloud tasks and Actions yes; career-ops runs locally</td><td>1–2 h</td></tr>
+   </tbody>
+  </table>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="start">
+ <div class="wrap">
+  <h2>Step 0: twenty minutes of prep that every path needs</h2>
+  <p class="lead">Claude can only judge jobs as well as it knows you. Do these once.</p>
+  <ol class="steps">
+   <li><h3>Make a master CV in plain text</h3>
+    <p>Open <a href="https://claude.ai">claude.ai</a>, attach your CV (PDF or Word) and paste the prompt below. Save the result as a Google Doc named <b>Job Hunt – CV</b> in a Drive folder called <b>Job Hunt</b>.</p>
+    <!--CODE:prompts/02-make-master-cv.md|Prompt: make my master CV-->
+   </li>
+   <li><h3>Write your job-hunt brief</h3>
+    <p>This is the rulebook Claude scores against. Be blunt about deal-breakers. Save it as a Google Doc named <b>Job Hunt – Brief</b> in the same folder. The example below is made up; replace every line with your own.</p>
+    <!--CODE:prompts/01-job-hunt-brief.md|Example brief (sample: replace with yours)-->
+   </li>
+   <li><h3>Turn on LinkedIn job alerts, by email, daily</h3>
+    <p>On LinkedIn, search Jobs for one target title and location, set the filters you care about (for example <i>Date posted: past 24 hours</i>, Remote, Experience level), then switch the <b>Job alert</b> toggle on at the bottom of the results. Click <b>Manage alerts</b> and choose <b>Daily</b> and <b>Email</b>. Repeat for each title and city combination; LinkedIn allows up to 20 alerts.</p>
+    <p>Tip: put alternatives in the search box with OR and quotes, for example <code>"product manager" OR "product lead" NOT intern</code>, so one alert covers several titles.</p>
+   </li>
+   <li><h3>Label the alert emails in Gmail</h3>
+    <p>When the first alert email arrives, open it, click the three dots (More) and choose <b>Filter messages like this</b>. Click <b>Create filter</b>, tick <b>Apply the label</b>, make a new label named exactly <code>job-alerts</code>, and tick <b>Also apply filter to matching conversations</b>. Do the same for Indeed, Glassdoor or company career-site alerts if you use them.</p>
+   </li>
+   <li><h3>Download your LinkedIn data</h3>
+    <p>On LinkedIn: <b>Me → Settings &amp; Privacy → Data privacy → Get a copy of your data</b>. Pick <i>Connections</i> and <i>Profile</i>. LinkedIn emails you a download link; it can take from minutes up to a day. <code>Connections.csv</code> lets Claude find people you know at a company (see <a href="#linkedin">LinkedIn power-ups</a>).</p>
+   </li>
+  </ol>
+ </div>
+</section>
+
+<section class="band tint" id="path-a">
+ <div class="wrap">
+  <div class="path-head"><h2>Path A: the Claude app, no code</h2><span class="tag">Recommended</span></div>
+  <div class="spec"><span class="tag">Claude Pro or higher</span><span class="tag">Runs in the cloud</span><span class="tag">About 25 minutes after Step 0</span></div>
+  <p class="lead">You'll connect your inbox and three job boards to Claude, test one run by hand, then let a Cowork scheduled task do it every weekday. Anthropic's help centre says Cowork scheduled tasks run remotely, so they fire even when your computer is asleep or the app is closed.</p>
+  <ol class="steps">
+   <li><h3>Get a paid plan and the desktop app</h3>
+    <p>Scheduled tasks are on every paid plan: Pro, Max, Ultra, Team and Enterprise. Install the Claude desktop app from <a href="https://claude.ai/download">claude.ai/download</a>; you can also do everything below at claude.ai in a browser.</p>
+   </li>
+   <li><h3>Connect Gmail, Google Drive and the job boards</h3>
+    <p>Go to <a href="https://claude.ai/customize/connectors">claude.ai/customize/connectors</a> and connect these:</p>
+    <div class="scroll"><table class="stack">
+     <thead><tr><th>Connector</th><th>Made by</th><th>What Claude can do with it</th></tr></thead>
+     <tbody>
+      <tr><td><b>Gmail</b></td><td>Google Workspace connector</td><td>Search and read your alert emails, draft and (with your approval setting) send the digest</td></tr>
+      <tr><td><b>Google Drive</b></td><td>Google Workspace connector</td><td>Read your Brief and CV docs, keep the tracker doc</td></tr>
+      <tr><td><b>Indeed</b></td><td>Indeed (Anthropic verified)</td><td><code>search_jobs</code>, <code>get_job_details</code>: live listings with direct links. Sign-in required</td></tr>
+      <tr><td><b>Dice</b></td><td>Dice</td><td><code>search_jobs</code> with filters for remote, posted date, Easy Apply and visa sponsorship. Tech-focused. No sign-in for basic use</td></tr>
+      <tr><td><b>ZipRecruiter</b></td><td>ZipRecruiter</td><td><code>search_jobs</code> by title, location, salary, remote and date posted</td></tr>
+     </tbody>
+    </table></div>
+    <p>If a board isn't in the directory for your account, add it as a custom connector: <b>+ Add → Add custom connector</b>, paste the server URL (for Dice: <code>https://candidate.mcp.dice.com/mcp</code>), <b>Continue</b>, then <b>Add</b>. On Team and Enterprise plans an owner has to enable connectors first.</p>
+   </li>
+   <li><h3>Create a "Job Hunt" Project for hands-on work</h3>
+    <p>In Claude, open <b>Projects → New project</b>. Upload your CV and brief to the project knowledge and paste these instructions. You'll use this project to tailor applications and prep for interviews.</p>
+    <!--CODE:prompts/03-project-instructions.md|Project instructions-->
+   </li>
+   <li><h3>Do one run by hand</h3>
+    <p>Start a new chat, paste the daily task below and watch it work. Fix anything it gets wrong (a missing label, a connector to approve, a brief that's too vague) before you automate it. A scheduled task repeats whatever you give it, mistakes included.</p>
+    <!--CODE:prompts/04-daily-hunt-task.md|Daily hunt task prompt-->
+   </li>
+   <li><h3>Schedule it to run every weekday</h3>
+    <p>In the desktop app, click <b>Scheduled</b> in the left sidebar (or open <a href="https://claude.ai/scheduled-task">claude.ai/scheduled-task</a>), then <b>New task → Set up manually</b>:</p>
+    <ul>
+     <li><b>Name:</b> Daily job hunt</li>
+     <li><b>Prompt:</b> the daily task above</li>
+     <li><b>Frequency:</b> Weekdays, early morning (pick a time like 7:07, not exactly on the hour)</li>
+     <li><b>Approval mode:</b> one that lets it read Gmail and Drive without asking; leave sending on approval if you prefer drafts</li>
+     <li><b>Folder:</b> leave empty. Choosing a local folder turns on <i>Require this computer</i>, and then the task only runs while your computer is awake</li>
+    </ul>
+    <p>Save, then press <b>Run now</b> once to check it. Add a second task, <b>Weekly review</b>, on Sundays with the prompt below: it matches replies to applications and drafts follow-ups.</p>
+    <!--CODE:prompts/05-weekly-review-task.md|Weekly review task prompt-->
+    <div class="note">Connector tools set to <i>Always ask</i> can make a scheduled run wait or skip that step. If a run stops, open the task's history to see where.</div>
+   </li>
+   <li><h3>Each morning: pick, tailor, apply</h3>
+    <p>Open the digest, pick two or three jobs, and in your Job Hunt project paste the job description with the tailoring prompt from the <a href="#prompts">prompt library</a>. Check every line, then apply on LinkedIn or the company site yourself.</p>
+   </li>
+  </ol>
+  <div class="note">Prefer Claude Code's version? Cloud scheduled tasks at <a href="https://claude.ai/code/routines">claude.ai/code/routines</a> (or <code>/schedule</code> in Claude Code) also run on Anthropic's cloud with your connectors. A task with no repository and only a schedule becomes a claude.ai chat task. They run at most once an hour.</div>
+ </div>
+</section>
+
+<section class="band" id="path-b">
+ <div class="wrap">
+  <div class="path-head"><h2>Path B: the Google Sheets robot</h2><span class="tag">Copy and paste</span></div>
+  <div class="spec"><span class="tag">Free Google account</span><span class="tag">Claude API key</span><span class="tag">Runs on Google's servers</span></div>
+  <p class="lead">One script turns a Google Sheet into a job-hunt robot. Every morning it reads your <code>job-alerts</code> emails, has Claude score every job, adds new ones to the sheet and emails you the best. Set a row's Status to <b>Tailor</b> and next run it writes a Google Doc with a tailored summary, CV bullets, cover letter and LinkedIn note.</p>
+  <ol class="steps">
+   <li><h3>Get a Claude API key</h3>
+    <p>Sign in to the Claude Console at <a href="https://platform.claude.com">platform.claude.com</a>, add a few dollars of credit under Billing, then create a key under <b>API keys</b>. This is billed by use, separately from any claude.ai subscription. Keep the key private.</p>
+   </li>
+   <li><h3>Make the sheet and open Apps Script</h3>
+    <p>Create a new Google Sheet named <b>Job Hunt</b>. In it, choose <b>Extensions → Apps Script</b>. Delete the sample code.</p>
+   </li>
+   <li><h3>Paste the robot</h3>
+    <p>Copy the whole script below into the editor and press <b>Save</b>. The settings at the top (digest address, minimum score, run hour, model) are optional.</p>
+    <!--CODE:robot/JobHuntRobot.gs|JobHuntRobot.gs (Apps Script)-->
+   </li>
+   <li><h3>Add your key</h3>
+    <p>Click <b>Project Settings</b> (the gear icon) → <b>Script properties</b> → <b>Add script property</b>. Property: <code>ANTHROPIC_API_KEY</code>. Value: your key. Save.</p>
+   </li>
+   <li><h3>Run setup once</h3>
+    <p>Back in the <b>Editor</b>, pick <code>setup</code> in the function menu and press <b>Run</b>. Google asks you to authorise Gmail, Sheets, Docs and sending email from your account: click <b>Review permissions</b>, choose your account; on the "Google hasn't verified this app" screen click <b>Advanced → Go to Job Hunt</b> (it's your own script). Setup creates the <b>Jobs</b> and <b>Profile</b> tabs, the Gmail labels and a daily trigger.</p>
+   </li>
+   <li><h3>Fill in the Profile tab and test</h3>
+    <p>In the sheet's <b>Profile</b> tab, paste your brief into B1 and your master CV into B2. Reload the sheet: a <b>Job Hunt</b> menu appears. Choose <b>Job Hunt → Run now</b>. New jobs appear in <b>Jobs</b> with a score, and strong matches arrive by email.</p>
+   </li>
+  </ol>
+  <div class="grid">
+   <div class="card"><h3>What it costs</h3><p>Each alert email is one Claude request of a few thousand tokens. With the default <code>claude-opus-5-5</code> (about $4 / $20 per million tokens in and out), five alert emails a day comes to roughly $5–10 a month. Change <code>MODEL</code> to <code>claude-haiku-5-5</code> for well under $1. These are estimates; the Console shows your real usage.</p></div>
+   <div class="card"><h3>Limits to know</h3><p>Free Google accounts get 90 minutes of trigger run time and 20,000 URL fetches a day, and each run stops at 6 minutes. The robot handles 10 emails and 3 tailored docs a run, which is far inside that.</p></div>
+   <div class="card"><h3>What it never does</h3><p>It doesn't open LinkedIn, apply, or message anyone. It only reads emails you labelled, writes to your own sheet and docs, and emails you.</p></div>
+  </div>
+  <p style="margin-top:18px;color:var(--mute);font-size:15px">Tested: the script was run end to end against simulated Gmail, Sheets, Docs and Claude responses, covering duplicates, retries, refusals, the digest and tailoring. The request format follows Anthropic's current API reference (API version 2026-10-21, structured JSON output). Your first real run is the live check.</p>
+ </div>
+</section>
+
+<section class="band tint" id="path-c">
+ <div class="wrap">
+  <h2>Path C: Zapier, Make or n8n</h2>
+  <p class="lead">The same pipeline as Path B, built from blocks. All three run in their own cloud, and all three need a Claude API key from <a href="https://platform.claude.com">platform.claude.com</a>.</p>
+  <div class="grid">
+   <div class="card"><h3>The recipe, any tool</h3>
+    <ol>
+     <li><b>Trigger:</b> Gmail, new email with label <code>job-alerts</code></li>
+     <li><b>Claude:</b> send the email body with your brief and CV and the scoring instructions from <code>03-project-instructions</code>; ask for JSON</li>
+     <li><b>Split</b> the JSON into one item per job</li>
+     <li><b>Google Sheets:</b> add a row per job</li>
+     <li><b>Filter</b> score of 70 or more → <b>Gmail:</b> send yourself an email</li>
+    </ol>
+   </div>
+   <div class="card"><h3>Zapier</h3><p>Use the <b>Anthropic (Claude)</b> app's Send Message action. Zapier needs a paid Anthropic account with API access. The template <a href="https://zapier.com/templates/details/112b6cb285e372df5c36ba039f34001a13161d7f5b3f85bfe1a57bf0750af441">Gmail → Claude → Google Sheets</a> was built for application emails; point its Gmail step at your <code>job-alerts</code> label and change the prompt.</p></div>
+   <div class="card"><h3>Make</h3><p>Use the <a href="https://www.make.com/en/integrations/anthropic-claude">Anthropic Claude</a> app's Create a Prompt module between Gmail Watch emails and Google Sheets Add a row. Schedule the scenario to run daily.</p></div>
+   <div class="card"><h3>n8n</h3><p>Starting templates: <a href="https://n8n.io/workflows/16375">#16375</a> screens LinkedIn jobs with Claude and makes tailored CV and cover-letter PDFs; <a href="https://n8n.io/workflows/21209">#21209</a> tailors a CV from a pasted LinkedIn job link and drafts the Gmail. Both fetch LinkedIn pages through Apify, which is in the grey area above. Swap that node for a Gmail trigger on your alerts to stay safe.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="path-d">
+ <div class="wrap">
+  <h2>Path D: Claude Code, for developers</h2>
+  <p class="lead">More control, more moving parts. Pick one.</p>
+  <div class="grid">
+   <div class="card"><h3>career-ops (open source)</h3>
+    <p>A Claude Code job-search system by Santiago Fernández (@santifer), MIT licence. It scans public job boards (Greenhouse, Ashby, Lever, Workday and others), scores each job 1–5 against your CV, writes ATS-friendly PDFs and cover letters, preps interviews and keeps a tracker. It stops before Submit. It doesn't scrape LinkedIn; it imports your LinkedIn alert emails instead.</p>
+    <!--CODE:inline:npx @santifer/career-ops init
+cd career-ops
+claude
+# then, inside Claude Code:
+/career-ops scan|Install and first scan-->
+    <p>Repo: <a href="https://github.com/career-ops-hq/career-ops">github.com/career-ops-hq/career-ops</a>. Runs on your machine, so it's not a computer-off option by itself; run it from a cloud task if you need that.</p>
+   </div>
+   <div class="card"><h3>Job boards inside Claude Code</h3>
+    <p>Dice's official server needs no sign-in, so it works in the terminal and in cloud runs:</p>
+    <!--CODE:inline:claude mcp add --transport http dice https://candidate.mcp.dice.com/mcp|Add the Dice job search server-->
+    <p>Then ask: <i>"Find remote senior data engineer jobs posted this week, score them against cv.md and write digest.md"</i>.</p>
+   </div>
+   <div class="card"><h3>Cloud scheduled task</h3>
+    <p>Put <code>cv.md</code>, <code>brief.md</code> and the daily prompt in a private repo, then in Claude Code run <code>/schedule weekdays at 7:07, run the daily job hunt in prompt.md</code>, or create it at <a href="https://claude.ai/code/routines">claude.ai/code/routines</a>. Each run is a full cloud session with your connectors; the minimum interval is one hour.</p>
+   </div>
+  </div>
+  <h3>GitHub Actions, on GitHub's cloud</h3>
+  <p>A weekday workflow that searches Dice (no sign-in needed), scores the results and opens a GitHub issue with the digest. Use a private repo, add the <code>ANTHROPIC_API_KEY</code> secret, and save this as <code>.github/workflows/daily-job-hunt.yml</code>. GitHub cron runs in UTC, only from the default branch.</p>
+  <!--CODE:examples/daily-job-hunt.yml|daily-job-hunt.yml-->
+ </div>
+</section>
+
+<section class="band tint" id="linkedin">
+ <div class="wrap">
+  <h2>LinkedIn power-ups: Claude drafts, you click</h2>
+  <p class="lead">The jobs pipeline finds roles. These get you noticed and referred, and none of them breaks LinkedIn's rules.</p>
+  <div class="grid">
+   <div class="card"><h3>Rewrite your profile for recruiter search</h3><p>Paste your headline, About and experience into your Job Hunt project with prompt 08. Recruiters search by title and skills, so the headline and top skills matter most. Then set <b>Open to work</b> and your job preferences.</p></div>
+   <div class="card"><h3>Find referrals in your network</h3><p>Upload <code>Connections.csv</code> from your data export with prompt 07. Claude lists who you know at each target company and drafts a short, specific note for each. You send them.</p></div>
+   <div class="card"><h3>Claude in Chrome for long application forms</h3><p>Install <a href="https://support.claude.com/en/articles/12012173-getting-started-with-claude-in-chrome">Claude in Chrome</a> (paid plans), open a company's application form yourself, set the mode to <b>Manually approve</b>, and use prompt 11. Claude fills fields from your CV and stops for anything else. It won't create accounts for you, and you press Submit. It needs Chrome open, so it's not a computer-off tool.</p></div>
+   <div class="card"><h3>Community LinkedIn MCP: only if you accept the risk</h3><p><a href="https://github.com/stickerdaniel/linkedin-mcp-server">linkedin-mcp-server</a> (Apache-2.0) drives your logged-in browser with 30 tools, including job search, saved jobs and even Easy Apply submission. Its own FAQ says LinkedIn's User Agreement prohibits automated access and accounts can be restricted or banned. If you use it, stick to reading a few jobs at a time and never let it submit or message.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="prompts">
+ <div class="wrap">
+  <h2>Prompt library</h2>
+  <p class="lead">Copy, fill in the angle brackets, paste into your Job Hunt project. Every prompt tells Claude to use only facts from your CV.</p>
+  <div class="prompts">
+   <!--CODE:prompts/06-tailor-application.md|06 · Tailor an application-->
+   <!--CODE:prompts/07-outreach-and-referrals.md|07 · Referrals and recruiter notes-->
+   <!--CODE:prompts/08-linkedin-profile-rewrite.md|08 · LinkedIn profile rewrite-->
+   <!--CODE:prompts/09-interview-prep.md|09 · Interview prep and mock interview-->
+   <!--CODE:prompts/10-follow-up.md|10 · Follow-up and thank-you emails-->
+   <!--CODE:prompts/11-browser-apply-helper.md|11 · Claude in Chrome form helper-->
+  </div>
+ </div>
+</section>
+
+<section class="band dark" id="rhythm">
+ <div class="wrap">
+  <h2>Your day once it's running</h2>
+  <p class="lead">About 45 minutes of your time, with the searching and sorting done before you wake up.</p>
+  <div class="rhythm">
+   <div><b>07:07</b><span>The scheduled task or robot reads overnight alerts and searches the boards</span></div>
+   <div><b>08:00</b><span>You read the digest: 5 minutes, top matches first</span></div>
+   <div><b>08:10</b><span>Pick 2–3 jobs; tailor each with prompt 06 (10 min each)</span></div>
+   <div><b>08:45</b><span>Apply yourself; ask one connection for a referral</span></div>
+   <div><b>Sunday</b><span>Weekly review updates the tracker and drafts follow-ups</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="help">
+ <div class="wrap">
+  <h2>Troubleshooting</h2>
+  <details><summary>No LinkedIn alert emails arrive</summary><p>Check that LinkedIn's notification settings (<b>Settings → Notifications</b>) allow job emails, look in Spam and Promotions, and confirm the alert is set to Email in <b>Manage alerts</b>. LinkedIn won't create an alert if your settings block all LinkedIn email or you already have the maximum of 20.</p></details>
+  <details><summary>The scheduled task didn't run, or stopped halfway</summary><p>Open <b>Scheduled</b>, click the task and read its history. Common causes: a connector tool set to <i>Always ask</i>, a local folder chosen (which ties the task to your computer), or plan usage used up for the period. Fix it and press <b>Run now</b>.</p></details>
+  <details><summary>The robot says "Add ANTHROPIC_API_KEY" or "Paste your CV"</summary><p>The key goes in <b>Project Settings → Script properties</b>, named exactly <code>ANTHROPIC_API_KEY</code>. The CV goes in cell B2 of the Profile tab, replacing the placeholder text.</p></details>
+  <details><summary>The robot shows "Claude API error 401" or "400 credit balance"</summary><p>401 means the key is wrong or deleted; make a new one. A credit-balance error means the Console account needs credit under Billing.</p></details>
+  <details><summary>The robot ran but found nothing</summary><p>It only reads threads labelled <code>job-alerts</code> from the last 7 days that it hasn't processed yet (processed ones get <code>job-alerts-done</code>). To re-run an email, remove that label from it. In Apps Script, the <b>Executions</b> page shows each run's log.</p></details>
+  <details><summary>Indeed or ZipRecruiter isn't in my connector list</summary><p>Directory listings can differ by region and plan. Search the directory from <a href="https://claude.ai/customize/connectors">Customize → Connectors</a>; if a board publishes a server URL (Dice does), add it as a custom connector. On Team or Enterprise, ask an owner to enable it.</p></details>
+  <details><summary>Claude in Chrome won't press Submit or create an account</summary><p>That's by design: Anthropic's extension refuses account creation and similar actions in every mode. Review the form and submit it yourself.</p></details>
+  <details><summary>Is it OK to let Claude apply for me automatically?</summary><p>None of the official tools do it, LinkedIn bans the bots that do, and recruiters spot mass applications. You'll get more interviews from five tailored applications a day than fifty generic ones.</p></details>
+ </div>
+</section>
+
+<section class="band tint" id="sources">
+ <div class="wrap">
+  <h2>Sources</h2>
+  <p>Checked on 17 December 2026. Products change; if a menu name differs, the linked page has the current one.</p>
+  <ul class="src">
+   <li><a href="https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork">Schedule recurring tasks in Claude Cowork</a></li>
+   <li><a href="https://support.claude.com/en/articles/10166901-use-google-workspace-connectors">Use Google Workspace connectors (Gmail, Drive)</a></li>
+   <li><a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Custom connectors using remote MCP</a></li>
+   <li><a href="https://support.claude.com/en/articles/9517075-what-are-projects">What are Projects</a></li>
+   <li><a href="https://support.claude.com/en/articles/12012173-getting-started-with-claude-in-chrome">Getting started with Claude in Chrome</a> and <a href="https://support.claude.com/en/articles/12902446-claude-in-chrome-permissions-guide">its permissions guide</a></li>
+   <li><a href="https://code.claude.com/docs/en/routines">Claude Code cloud scheduled tasks</a></li>
+   <li><a href="https://code.claude.com/docs/en/github-actions">Claude Code GitHub Actions</a></li>
+   <li><a href="https://claude.com/connectors/indeed">Indeed connector</a> · <a href="https://www.dice.com/about/mcp">Dice MCP servers</a> · <a href="https://claude.com/connectors/ziprecruiter">ZipRecruiter connector</a></li>
+   <li><a href="https://claude.com/connectors/linkedin-hiring-pro">LinkedIn Hiring Pro connector</a></li>
+   <li><a href="https://www.linkedin.com/help/linkedin/answer/a511279">LinkedIn: Job alerts</a> · <a href="https://www.linkedin.com/help/linkedin/answer/a1341387">Prohibited software and extensions</a> · <a href="https://www.linkedin.com/help/linkedin/answer/90586">Automated activity on LinkedIn</a></li>
+   <li><a href="https://developers.google.com/apps-script/guides/services/quotas">Apps Script quotas</a> · <a href="https://developers.google.com/apps-script/guides/triggers/installable">Installable triggers</a></li>
+   <li><a href="https://platform.claude.com/docs">Claude API documentation</a></li>
+   <li><a href="https://github.com/career-ops-hq/career-ops">career-ops</a> · <a href="https://github.com/stickerdaniel/linkedin-mcp-server">linkedin-mcp-server</a></li>
+   <li><a href="https://docs.apify.com/platform/integrations/mcp">Apify MCP server</a> · <a href="https://apify.com/pricing">Apify pricing</a></li>
+   <li><a href="https://help.zapier.com/hc/en-us/articles/15790125155853-How-to-get-started-with-Anthropic-Claude-on-Zapier">Anthropic (Claude) on Zapier</a> · <a href="https://n8n.io/workflows/16375">n8n template 16375</a></li>
+  </ul>
+ </div>
+</section>
+
+<footer class="foot band">
+ <div class="wrap">
+  <p>The Auto Hunt is an independent guide. It isn't affiliated with Anthropic, LinkedIn, Microsoft, Google or any job board. Code and prompts are MIT-licensed on <a href="https://github.com/BireshwarChakravarty/The-Auto-Hunt">GitHub</a>.</p>
+ </div>
+</footer>
+
+<script>
+{
+  const pick = () => {
+    const paid = document.getElementById('q1').value, code = document.getElementById('q2').value, auto = document.getElementById('q3').value;
+    let html;
+    if (code === 'dev') html = '<b>Path D, Claude Code.</b> Start with the official job-board servers, then career-ops or a GitHub Actions run. Path A is still the quickest win. <a href="#path-d">Go to Path D</a>';
+    else if (auto === 'y') html = '<b>Path C, your automation tool.</b> Gmail trigger, Claude step, Sheets row, filtered email. <a href="#path-c">Go to Path C</a>';
+    else if (paid === 'y') html = '<b>Path A, the Claude app.</b> No code: a Project, four connectors and one scheduled task. <a href="#path-a">Go to Path A</a>';
+    else if (code === 'paste') html = '<b>Path B, the Google Sheets robot.</b> One pasted script, a free Google account and a few dollars of API use a month. <a href="#path-b">Go to Path B</a>';
+    else html = '<b>Path B, the Google Sheets robot.</b> It\'s copy and paste only, with every click written out. Or get Claude Pro and use Path A with no code at all. <a href="#path-b">Go to Path B</a>';
+    document.getElementById('answer').innerHTML = html;
+    try { localStorage.setItem('autohunt-q', JSON.stringify([paid, code, auto])); } catch (e) {}
+  };
+  try {
+    const s = JSON.parse(localStorage.getItem('autohunt-q') || 'null');
+    if (s) ['q1', 'q2', 'q3'].forEach((id, i) => { if (s[i]) document.getElementById(id).value = s[i]; });
+  } catch (e) {}
+  ['q1', 'q2', 'q3'].forEach(id => document.getElementById(id).addEventListener('change', pick));
+  pick();
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('.copy');
+    if (!b) return;
+    const text = b.closest('.code').querySelector('code').textContent;
+    try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; }
+    catch (err) {
+      const r = document.createRange(); r.selectNodeContents(b.closest('.code').querySelector('code'));
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Selected: press Ctrl+C';
+    }
+    setTimeout(() => { b.textContent = 'Copy'; }, 2200);
+  });
+}
+</script>
+</body>
+</html>
